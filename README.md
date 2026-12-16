@@ -1,2 +1,9 @@
-# SlimeGarden-Content
-SlimeGarden downloadable game data
+# 슬라임 정원 추가 지역 데이터
+
+6~10지역에 필요한 몬스터, 전투 동작과 효과를 배포합니다. 게임에서 해당 지역을 처음 선택할 때 한 번만 내려받으면 일반 탐험과 전투 테스트장에서 함께 사용할 수 있습니다.
+
+게임 버전에 맞는 파일은 게임이 자동으로 선택합니다. 별도로 설치하거나 압축을 풀 필요가 없습니다.
+
+[지역 파일 배포 목록](https://github.com/ggcatgg/SlimeGarden-Content/releases)
+
+게임 데이터에 대한 권리는 원 저작자에게 있습니다.
