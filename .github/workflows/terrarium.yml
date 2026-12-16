@@ -1,0 +1,38 @@
+name: 테라리움 원화 배포
+on:
+  push:
+    branches: [main]
+    paths: ['terrarium/release.sha256']
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: terrarium-data
+  cancel-in-progress: false
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: 파일 무결성 검사 및 배포
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd terrarium
+          tag="terrarium-$(sha256sum release.sha256 | cut -c1-16)"
+          test -s release.sha256
+          if grep -Ev '^[a-f0-9]{64}  t1-[0-9]+-[a-f0-9]{16}\.sgp$' release.sha256; then exit 1; fi
+          sha256sum --strict --check release.sha256
+          mapfile -t files < <(awk '{print $2}' release.sha256)
+          if gh release view "$tag" --json isDraft --jq '.isDraft' > "$RUNNER_TEMP/status"; then
+            if grep -qx false "$RUNNER_TEMP/status"; then exit 0; fi
+          else
+            gh release create "$tag" --target "$GITHUB_SHA" --draft --title "슬라임 정원 테라리움 · $tag" --notes "테라리움 꾸미기와 테스트장에서 공용으로 사용하는 원화입니다. 최초 진입 시 게임이 내려받습니다."
+          fi
+          gh release upload "$tag" release.sha256 "${files[@]}" --clobber
+          gh release edit "$tag" --draft=false
